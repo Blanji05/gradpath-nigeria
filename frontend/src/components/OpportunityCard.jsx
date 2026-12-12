@@ -5,8 +5,12 @@ import {
   Calendar,
   Check,
   ExternalLink,
+  FileText,
+  Globe,
   GraduationCap,
+  Landmark,
   Laptop,
+  Mail,
   MapPin,
   ShieldAlert,
   ShieldCheck,
@@ -17,6 +21,33 @@ const CATEGORY_META = {
   masters_scholarship: { label: "Master's Scholarship", icon: GraduationCap, tone: 'green' },
   internship: { label: 'Internship / SIWES', icon: Laptop, tone: 'amber' },
   nysc_ppa: { label: 'NYSC PPA (South West)', icon: Building2, tone: 'teal' },
+};
+
+const METHOD_META = {
+  online_portal: {
+    label: 'Apply on Website',
+    cta: 'Apply on Site',
+    icon: Globe,
+    tone: 'green',
+  },
+  email_or_contact: {
+    label: 'Email / Message Contact',
+    cta: 'Contact / Apply',
+    icon: Mail,
+    tone: 'amber',
+  },
+  in_person_or_letter: {
+    label: 'PPA Letter / Contact Office',
+    cta: 'Contact Office',
+    icon: FileText,
+    tone: 'teal',
+  },
+  portal_plus_nomination: {
+    label: 'Portal + Embassy / FSB',
+    cta: 'Open Portal',
+    icon: Landmark,
+    tone: 'slate',
+  },
 };
 
 const TRACKER_LABEL = {
@@ -42,6 +73,9 @@ function formatDeadline(opp) {
 export default function OpportunityCard({ opportunity, onInspect, onQuickSave }) {
   const cat = CATEGORY_META[opportunity.category] || CATEGORY_META.graduate_trainee;
   const CatIcon = cat.icon;
+  const method = METHOD_META[opportunity.application_method] || METHOD_META.online_portal;
+  const MethodIcon = method.icon;
+
   const matchScore = opportunity.match_score ?? 80;
   const matchTone = matchScore >= 80 ? 'high' : matchScore >= 60 ? 'mid' : 'low';
   const trustLevel = opportunity.trust?.level || 'standard';
@@ -49,6 +83,7 @@ export default function OpportunityCard({ opportunity, onInspect, onQuickSave })
   const requirements = opportunity.requirements || [];
   const visibleRequirements = requirements.slice(0, 4);
   const extraReqCount = Math.max(0, requirements.length - visibleRequirements.length);
+  const firstStep = (opportunity.how_to_apply_steps || [])[0];
 
   return (
     <li className="card-wrapper">
@@ -137,6 +172,19 @@ export default function OpportunityCard({ opportunity, onInspect, onQuickSave })
             </div>
           ) : null}
 
+          <div className="apply-how">
+            <div className="apply-how__head">
+              <span className={`pill pill--${method.tone}`}>
+                <MethodIcon size={12} aria-hidden="true" />
+                {method.label}
+              </span>
+              {opportunity.contact_info ? (
+                <span className="apply-how__contact">{opportunity.contact_info}</span>
+              ) : null}
+            </div>
+            {firstStep ? <p className="apply-how__step">{firstStep}</p> : null}
+          </div>
+
           <ul className="subfield-list" role="list" aria-label="Eligible departments">
             {(opportunity.departments || ['All Departments']).slice(0, 3).map((dept) => (
               <li key={dept} className="subfield-tag">
@@ -157,10 +205,10 @@ export default function OpportunityCard({ opportunity, onInspect, onQuickSave })
               <ShieldCheck size={14} aria-hidden="true" />
             )}
             {trustLevel === 'verified'
-              ? 'Official Portal'
+              ? 'Official Direct Link'
               : trustLevel === 'caution'
                 ? 'Verify Caution'
-                : 'Standard Source'}
+                : 'Direct Link'}
           </span>
 
           <div className="card-actions">
@@ -176,20 +224,21 @@ export default function OpportunityCard({ opportunity, onInspect, onQuickSave })
             </button>
             <button
               type="button"
-              className="btn btn--primary btn--sm"
+              className="btn btn--ghost btn--sm"
               onClick={() => onInspect(opportunity)}
-              aria-label={`View full requirements and eligibility for ${opportunity.title}`}
+              aria-label={`View all steps and eligibility for ${opportunity.title}`}
             >
-              Full Details
+              Steps
             </button>
             <a
               href={opportunity.apply_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="icon-btn icon-btn--bordered"
-              aria-label={`Open official portal for ${opportunity.title} (opens in new tab)`}
+              className="btn btn--primary btn--sm"
+              aria-label={`${method.cta} for ${opportunity.title} (opens in new tab)`}
             >
-              <ExternalLink size={15} aria-hidden="true" />
+              <span>{method.cta}</span>
+              <ExternalLink size={13} aria-hidden="true" />
             </a>
           </div>
         </div>

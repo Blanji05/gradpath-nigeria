@@ -421,6 +421,33 @@ export function analyzeTextLocal(url = '', rawText = '', profile) {
   else if (category !== 'nysc_ppa') requirements.push('Updated CV / portfolio & online application');
   requirements.push(`Eligible departments: ${departments.slice(0, 3).join(', ')}`);
 
+  const emailMatch = combined.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/);
+  const foundEmail = emailMatch ? emailMatch[0] : null;
+  let application_method = 'online_portal';
+  let how_to_apply_steps = [
+    'Click the direct opportunity link to open the official application page.',
+    'Prepare your CV/transcripts and submit the online application before the deadline.',
+  ];
+  if (category === 'nysc_ppa') {
+    application_method = 'in_person_or_letter';
+    how_to_apply_steps = [
+      'Prepare your NYSC posting letter, statement of result, and updated CV.',
+      `Contact HR / Registry${foundEmail ? ` (${foundEmail})` : ''} to request a PPA acceptance letter.`,
+    ];
+  } else if (foundEmail && (lower.includes('email') || lower.includes('send cv') || lower.includes('contact'))) {
+    application_method = 'email_or_contact';
+    how_to_apply_steps = [
+      `Email your CV and cover note directly to ${foundEmail} with the role title as subject.`,
+      'Attach your academic transcript/certificates and follow up within 5–7 business days.',
+    ];
+  } else if (lower.includes('fsb') || lower.includes('embassy') || lower.includes('nominat')) {
+    application_method = 'portal_plus_nomination';
+    how_to_apply_steps = [
+      'Complete the application on the host scholarship portal linked.',
+      'Submit the parallel nomination form to Nigeria Federal Scholarship Board (FSB) or the Embassy.',
+    ];
+  }
+
   const trust = assessTrustLocal(url, combined);
   const opp = {
     id: `local-${Date.now().toString(36)}`,
@@ -446,6 +473,9 @@ export function analyzeTextLocal(url = '', rawText = '', profile) {
     requires_gre,
     requirements,
     benefits: [funding_type, `Departments: ${departments.slice(0, 3).join(', ')}`],
+    application_method,
+    contact_info: foundEmail,
+    how_to_apply_steps,
     cs_relevance_score: 85,
     trust,
     tracker_status: 'none',

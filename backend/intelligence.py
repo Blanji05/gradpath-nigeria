@@ -237,6 +237,22 @@ TRUSTED_DOMAINS = {
     "nestle-cwa.com",
     "remotive.com",
     "arbeitnow.com",
+    "jobicy.com",
+    "accessbankplc.workable.com",
+    "careers.accessbankplc.com",
+    "apps.ng.kpmg.com",
+    "nlng.com",
+    "boards.greenhouse.io",
+    "bloomberg.avature.net",
+    "eservice.iita.org",
+    "intecu.oauife.edu.ng",
+    "apply.stipendiumhungaricum.hu",
+    "www2.daad.de",
+    "studyinchina.csc.edu.cn",
+    "australiaawardsafrica.org",
+    "studyinkorea.go.kr",
+    "si.se",
+    "educanada.ca",
 }
 
 TRUSTED_TLDS = (".gov", ".gov.ng", ".edu", ".edu.ng", ".ac.uk", ".europa.eu", ".who.int")
@@ -683,6 +699,40 @@ def extract_with_python_nlp(raw_text: str, url: str = "", page_title: str = "") 
     benefits = [funding_type, f"Departments: {', '.join(departments[:3])}"]
     trust = assess_trust(url, combined)
 
+    # Detect application method (online portal vs email/contact vs PPA request letter vs embassy/FSB)
+    email_match = re.search(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", combined)
+    found_email = email_match.group(0) if email_match else None
+    contact_info: str | None = found_email
+
+    if category == "nysc_ppa" and any(k in lower for k in ["request letter", "registry", "registrar", "hr unit", "department", "acceptance"]):
+        application_method = "in_person_or_letter"
+        how_to_apply_steps = [
+            f"Prepare your NYSC call-up/posting letter, statement of result, and updated CV.",
+            f"Contact the organization's HR / Registry office{f' ({found_email})' if found_email else ''} or visit the admissions/careers page linked to request a PPA acceptance letter.",
+            "Submit the signed PPA request/acceptance letter to your NYSC State Secretariat/LGI.",
+        ]
+    elif found_email and any(k in lower for k in ["send cv", "email", "mail to", "apply via email", "message", "contact"]):
+        application_method = "email_or_contact"
+        how_to_apply_steps = [
+            f"Send your CV and cover note directly to {found_email} with the role title in the email subject line.",
+            "Attach your degree transcript/statement of result (and NYSC/SIWES letter if applicable).",
+            "Follow up politely after 5–7 business days if you receive no acknowledgment.",
+        ]
+    elif any(k in lower for k in ["fsb", "federal scholarship board", "embassy track", "bilateral", "nominat"]):
+        application_method = "portal_plus_nomination"
+        how_to_apply_steps = [
+            "Open the official scholarship portal linked and complete the online application form before the deadline.",
+            "Submit the parallel nomination/application via the Nigerian Federal Scholarship Board (FSB) or host Embassy in Abuja.",
+            "Upload certified transcripts, passport bio-page, motivation letter, and 2 recommendation letters.",
+        ]
+    else:
+        application_method = "online_portal"
+        how_to_apply_steps = [
+            "Click the direct opportunity link to open the official application page (not a third-party blog).",
+            "Create an applicant account if prompted, fill out the form, and upload your tailored CV/documents.",
+            "Save your confirmation receipt or application ID and track your deadline in GradPath.",
+        ]
+
     return OpportunityBase(
         title=title,
         organization=org,
@@ -706,6 +756,9 @@ def extract_with_python_nlp(raw_text: str, url: str = "", page_title: str = "") 
         requires_gre=requires_gre,
         requirements=requirements,
         benefits=benefits,
+        application_method=application_method,
+        contact_info=contact_info,
+        how_to_apply_steps=how_to_apply_steps,
         cs_relevance_score=cs_score,
         trust=trust,
     )

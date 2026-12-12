@@ -2,6 +2,10 @@ import {
   AlertTriangle,
   CheckCircle2,
   ExternalLink,
+  FileText,
+  Globe,
+  Landmark,
+  Mail,
   ShieldAlert,
   ShieldCheck,
   XCircle,
@@ -16,6 +20,39 @@ const TRACKER_OPTIONS = [
   { value: 'interview', label: 'Shortlisted / Interview' },
 ];
 
+const METHOD_DETAILS = {
+  online_portal: {
+    label: 'Apply Directly on Official Website',
+    cta: 'Go Directly to Application Page',
+    icon: Globe,
+    tone: 'green',
+  },
+  email_or_contact: {
+    label: 'Message / Email Contact to Apply',
+    cta: 'Open Official Contact / Careers Page',
+    icon: Mail,
+    tone: 'amber',
+  },
+  in_person_or_letter: {
+    label: 'Submit Request Letter / Contact Office',
+    cta: 'Open Registry / Office Contact Page',
+    icon: FileText,
+    tone: 'teal',
+  },
+  portal_plus_nomination: {
+    label: 'Apply on Portal + Embassy / FSB Nomination',
+    cta: 'Open Official Application Portal',
+    icon: Landmark,
+    tone: 'slate',
+  },
+};
+
+function extractEmail(text) {
+  if (!text) return null;
+  const match = text.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/);
+  return match ? match[0] : null;
+}
+
 export default function OpportunityDetailModal({ opportunity, open, onClose, onUpdateTracker }) {
   if (!opportunity) return null;
 
@@ -25,6 +62,16 @@ export default function OpportunityDetailModal({ opportunity, open, onClose, onU
     domain: 'official',
     reasons: [],
   };
+  const method = METHOD_DETAILS[opportunity.application_method] || METHOD_DETAILS.online_portal;
+  const MethodIcon = method.icon;
+  const contactEmail = extractEmail(opportunity.contact_info);
+  const steps =
+    opportunity.how_to_apply_steps?.length > 0
+      ? opportunity.how_to_apply_steps
+      : [
+          'Open the direct official opportunity link below.',
+          'Review the requirements, prepare your CV/documents, and submit your application before the deadline.',
+        ];
 
   return (
     <ModalDialog
@@ -51,6 +98,33 @@ export default function OpportunityDetailModal({ opportunity, open, onClose, onU
                 : `Deadline: ${opportunity.deadline}`}
             </span>
           </div>
+        </section>
+
+        <section className="how-to-apply-box">
+          <div className="how-to-apply-box__head">
+            <h2>How to Apply</h2>
+            <span className={`pill pill--${method.tone}`}>
+              <MethodIcon size={13} aria-hidden="true" />
+              {method.label}
+            </span>
+          </div>
+
+          {opportunity.contact_info ? (
+            <p className="how-to-apply-box__contact">
+              <strong>Contact / Portal:</strong> {opportunity.contact_info}{' '}
+              {contactEmail ? (
+                <a className="inline-email-link" href={`mailto:${contactEmail}`}>
+                  (Email {contactEmail})
+                </a>
+              ) : null}
+            </p>
+          ) : null}
+
+          <ol className="steps-list">
+            {steps.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
         </section>
 
         <section className="detail-section">
@@ -150,7 +224,7 @@ export default function OpportunityDetailModal({ opportunity, open, onClose, onU
             rel="noopener noreferrer"
             className="btn btn--primary"
           >
-            Open Official Portal
+            <span>{method.cta}</span>
             <ExternalLink size={16} aria-hidden="true" />
           </a>
         </div>

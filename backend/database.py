@@ -56,6 +56,9 @@ def init_db() -> None:
                 requires_gre INTEGER NOT NULL DEFAULT 0,
                 requirements_json TEXT NOT NULL,
                 benefits_json TEXT NOT NULL,
+                application_method TEXT NOT NULL DEFAULT 'online_portal',
+                contact_info TEXT,
+                how_to_apply_steps_json TEXT NOT NULL DEFAULT '[]',
                 cs_relevance_score INTEGER NOT NULL DEFAULT 90,
                 trust_json TEXT NOT NULL,
                 tracker_status TEXT NOT NULL DEFAULT 'none',
@@ -64,13 +67,23 @@ def init_db() -> None:
             """
         )
 
-        # Safe schema migration for existing opportunities.db from v1
+        # Safe schema migration for existing opportunities.db
         cols = {row["name"] for row in conn.execute("PRAGMA table_info(opportunities)").fetchall()}
         if "nigeria_state" not in cols:
             conn.execute("ALTER TABLE opportunities ADD COLUMN nigeria_state TEXT")
         if "departments_json" not in cols:
             conn.execute(
                 "ALTER TABLE opportunities ADD COLUMN departments_json TEXT NOT NULL DEFAULT '[\"Computer Science\"]'"
+            )
+        if "application_method" not in cols:
+            conn.execute(
+                "ALTER TABLE opportunities ADD COLUMN application_method TEXT NOT NULL DEFAULT 'online_portal'"
+            )
+        if "contact_info" not in cols:
+            conn.execute("ALTER TABLE opportunities ADD COLUMN contact_info TEXT")
+        if "how_to_apply_steps_json" not in cols:
+            conn.execute(
+                "ALTER TABLE opportunities ADD COLUMN how_to_apply_steps_json TEXT NOT NULL DEFAULT '[]'"
             )
 
         conn.execute(
@@ -127,7 +140,8 @@ def sync_seed_data() -> None:
                         is_rolling = ?, departments_json = ?, cs_subfields_json = ?,
                         min_cgpa = ?, requires_nysc = ?, allowed_statuses_json = ?,
                         requires_english_test = ?, requires_gre = ?, requirements_json = ?,
-                        benefits_json = ?, cs_relevance_score = ?, trust_json = ?
+                        benefits_json = ?, application_method = ?, contact_info = ?,
+                        how_to_apply_steps_json = ?, cs_relevance_score = ?, trust_json = ?
                     WHERE id = ?
                     """,
                     (
@@ -154,6 +168,9 @@ def sync_seed_data() -> None:
                         1 if item.get("requires_gre") else 0,
                         json.dumps(item.get("requirements", [])),
                         json.dumps(item.get("benefits", [])),
+                        item.get("application_method", "online_portal"),
+                        item.get("contact_info"),
+                        json.dumps(item.get("how_to_apply_steps", [])),
                         item.get("cs_relevance_score", 90),
                         json.dumps(trust),
                         item["id"],
@@ -167,9 +184,10 @@ def sync_seed_data() -> None:
                         nigeria_state, funding_type, summary, apply_url, normalized_url, source_name,
                         deadline, is_rolling, departments_json, cs_subfields_json, min_cgpa, requires_nysc,
                         allowed_statuses_json, requires_english_test, requires_gre,
-                        requirements_json, benefits_json, cs_relevance_score, trust_json,
+                        requirements_json, benefits_json, application_method, contact_info,
+                        how_to_apply_steps_json, cs_relevance_score, trust_json,
                         tracker_status, created_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
                         item["id"],
@@ -196,6 +214,9 @@ def sync_seed_data() -> None:
                         1 if item.get("requires_gre") else 0,
                         json.dumps(item.get("requirements", [])),
                         json.dumps(item.get("benefits", [])),
+                        item.get("application_method", "online_portal"),
+                        item.get("contact_info"),
+                        json.dumps(item.get("how_to_apply_steps", [])),
                         item.get("cs_relevance_score", 90),
                         json.dumps(trust),
                         "none",
@@ -208,6 +229,16 @@ def sync_seed_data() -> None:
 def _row_to_record(row: sqlite3.Row) -> OpportunityRecord:
     deadline = row["deadline"]
     depts_raw = row["departments_json"] if "departments_json" in row.keys() else '["Computer Science"]'
+    raw_steps = (
+        json.loads(row["how_to_apply_steps_json"] or "[]")
+        if "how_to_apply_steps_json" in row.keys()
+        else []
+    )
+    if not raw_steps:
+        raw_steps = [
+            "Click the direct opportunity link to open the official application page.",
+            "Review eligibility requirements, upload your tailored CV and documents, and submit before the deadline.",
+        ]
     return OpportunityRecord(
         id=row["id"],
         title=row["title"],
@@ -232,6 +263,9 @@ def _row_to_record(row: sqlite3.Row) -> OpportunityRecord:
         requires_gre=bool(row["requires_gre"]),
         requirements=json.loads(row["requirements_json"]),
         benefits=json.loads(row["benefits_json"]),
+        application_method=row["application_method"] if "application_method" in row.keys() and row["application_method"] else "online_portal",
+        contact_info=row["contact_info"] if "contact_info" in row.keys() else None,
+        how_to_apply_steps=raw_steps,
         cs_relevance_score=row["cs_relevance_score"],
         trust=json.loads(row["trust_json"]),
         tracker_status=row["tracker_status"],
@@ -288,9 +322,10 @@ def save_opportunity(opp: OpportunityBase) -> tuple[OpportunityRecord, bool]:
                 nigeria_state, funding_type, summary, apply_url, normalized_url, source_name,
                 deadline, is_rolling, departments_json, cs_subfields_json, min_cgpa, requires_nysc,
                 allowed_statuses_json, requires_english_test, requires_gre,
-                requirements_json, benefits_json, cs_relevance_score, trust_json,
+                requirements_json, benefits_json, application_method, contact_info,
+                how_to_apply_steps_json, cs_relevance_score, trust_json,
                 tracker_status, created_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 opp_id,
@@ -317,6 +352,9 @@ def save_opportunity(opp: OpportunityBase) -> tuple[OpportunityRecord, bool]:
                 1 if opp.requires_gre else 0,
                 json.dumps(opp.requirements),
                 json.dumps(opp.benefits),
+                opp.application_method,
+                opp.contact_info,
+                json.dumps(opp.how_to_apply_steps),
                 opp.cs_relevance_score,
                 json.dumps(trust_data),
                 "none",

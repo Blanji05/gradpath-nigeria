@@ -5,6 +5,12 @@ from pydantic import BaseModel, Field
 
 CategoryType = Literal["graduate_trainee", "masters_scholarship", "internship", "nysc_ppa"]
 RegionScope = Literal["nigeria", "international", "remote"]
+ApplicationMethod = Literal[
+    "online_portal",
+    "email_or_contact",
+    "in_person_or_letter",
+    "portal_plus_nomination",
+]
 AcademicStatus = Literal[
     "undergraduate_200_300",
     "undergraduate_400_siwes",
@@ -82,6 +88,9 @@ class OpportunityBase(BaseModel):
     requires_gre: bool = False
     requirements: list[str] = Field(default_factory=list)
     benefits: list[str] = Field(default_factory=list)
+    application_method: ApplicationMethod = Field(default="online_portal")
+    contact_info: str | None = None
+    how_to_apply_steps: list[str] = Field(default_factory=list)
     cs_relevance_score: int = Field(default=90, ge=0, le=100)
     trust: TrustAssessment | None = None
 

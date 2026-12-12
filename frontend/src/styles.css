@@ -941,6 +941,82 @@ body {
   text-decoration: underline;
 }
 
+/* How to Apply strip on each card */
+.apply-how {
+  padding: 0.58rem 0.7rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  display: grid;
+  gap: 0.35rem;
+}
+
+.apply-how__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.apply-how__contact {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.apply-how__step {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--text);
+}
+
+/* How to Apply box in Detail Modal */
+.how-to-apply-box {
+  padding: 0.95rem 1.05rem;
+  border-radius: var(--radius-md);
+  border: 1px solid #bbf7d0;
+  background: var(--accent-soft);
+  display: grid;
+  gap: 0.55rem;
+}
+
+.how-to-apply-box__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.how-to-apply-box__head h2 {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--text);
+}
+
+.how-to-apply-box__contact {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.inline-email-link {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.steps-list {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+  display: grid;
+  gap: 0.4rem;
+  font-size: 0.87rem;
+  color: var(--text);
+}
+
 .subfield-list {
   margin: 0;
   padding: 0;
