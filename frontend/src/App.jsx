@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   Bell,
   BookmarkCheck,
@@ -8,9 +8,11 @@ import {
   Globe2,
   GraduationCap,
   Laptop,
+  Menu,
   RefreshCw,
   Search,
   User,
+  X,
 } from 'lucide-react';
 import {
   analyzeOpportunity,
@@ -76,11 +78,71 @@ export default function App() {
   const [trackerOnly, setTrackerOnly] = useState(false);
   const [sortBy, setSortBy] = useState('match');
 
-  // Modals
+  // Modals & Mobile Menu Drawer
   const [selectedOpp, setSelectedOpp] = useState(null);
   const [analyzerOpen, setAnalyzerOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [alertsOpen, setAlertsOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const drawerRef = useRef(null);
+  const drawerTitleId = useId();
+
+  useEffect(() => {
+    const dialog = drawerRef.current;
+    if (!dialog) return;
+    if (mobileMenuOpen && !dialog.open) {
+      dialog.showModal();
+    } else if (!mobileMenuOpen && dialog.open) {
+      dialog.close();
+    }
+  }, [mobileMenuOpen]);
+
+  useEffect(() => {
+    const dialog = drawerRef.current;
+    if (!dialog) return;
+    const handleClose = () => {
+      dialog.returnValue = '';
+      setMobileMenuOpen(false);
+    };
+    dialog.addEventListener('close', handleClose);
+
+    let cleanupFallback = () => {};
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      const isOutside = (e) => {
+        const rect = dialog.getBoundingClientRect();
+        return (
+          e.clientX < rect.left ||
+          e.clientX > rect.right ||
+          e.clientY < rect.top ||
+          e.clientY > rect.bottom
+        );
+      };
+      let pressedOutside = false;
+      const onDown = (e) => {
+        pressedOutside = isOutside(e);
+      };
+      const onUp = (e) => {
+        if (pressedOutside && isOutside(e)) dialog.close();
+        pressedOutside = false;
+      };
+      dialog.addEventListener('pointerdown', onDown);
+      dialog.addEventListener('pointerup', onUp);
+      cleanupFallback = () => {
+        dialog.removeEventListener('pointerdown', onDown);
+        dialog.removeEventListener('pointerup', onUp);
+      };
+    }
+
+    return () => {
+      dialog.removeEventListener('close', handleClose);
+      cleanupFallback();
+    };
+  }, []);
+
+  const runFromDrawer = (fn) => {
+    setMobileMenuOpen(false);
+    fn();
+  };
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -227,7 +289,7 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      <a href="#main-heading" className="skip-link visually-hidden">
+      <a href="#main-content" className="skip-link visually-hidden">
         Skip to main content
       </a>
 
@@ -283,10 +345,195 @@ export default function App() {
               <span>{syncing ? 'Checking Worldwide...' : 'Sync Worldwide'}</span>
             </button>
           </nav>
+
+          <button
+            type="button"
+            className="mobile-menu-btn"
+            aria-label="Open navigation menu"
+            aria-expanded={mobileMenuOpen}
+            onClick={() => setMobileMenuOpen(true)}
+          >
+            <Menu size={22} aria-hidden="true" />
+          </button>
         </div>
       </header>
 
-      <main className="container main-content">
+      <dialog
+        ref={drawerRef}
+        className="mobile-drawer"
+        aria-labelledby={drawerTitleId}
+        {...{ closedby: 'any' }}
+      >
+        <div className="mobile-drawer__head">
+          <div className="brand">
+            <span className="brand-mark" aria-hidden="true">
+              GP
+            </span>
+            <div>
+              <h1 id={drawerTitleId} className="mobile-drawer__title">
+                GradPath Menu
+              </h1>
+              <p className="mobile-drawer__sub">
+                {backendInfo.mode === 'python'
+                  ? `Live • ${backendInfo.worldwideSourcesCount || 7} Worldwide Feeds`
+                  : 'Local Preview Mode'}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            className="icon-btn icon-btn--bordered"
+            aria-label="Close navigation menu"
+            onClick={() => drawerRef.current?.close()}
+          >
+            <X size={20} aria-hidden="true" />
+          </button>
+        </div>
+
+        <div className="mobile-drawer__body">
+          <div className="drawer-section">
+            <label htmlFor="drawer-department-select" className="drawer-label">
+              Your Department
+            </label>
+            <select
+              id="drawer-department-select"
+              className="drawer-select"
+              value={department}
+              onChange={(e) => handleDepartmentChange(e.target.value)}
+            >
+              <option value="All Departments">All Departments</option>
+              {DEPARTMENTS.map((dept) => (
+                <option key={dept} value={dept}>
+                  {dept}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="drawer-section">
+            <p className="drawer-label">Quick Navigation</p>
+            <div className="drawer-list">
+              <button
+                type="button"
+                className="drawer-item drawer-item--accent"
+                onClick={() =>
+                  runFromDrawer(() => {
+                    setTrackerOnly(false);
+                    setCategory('masters_scholarship');
+                    setSwState('all');
+                  })
+                }
+              >
+                <GraduationCap size={17} aria-hidden="true" />
+                <span>Scholarships for {department === 'All Departments' ? 'All Fields' : department}</span>
+              </button>
+
+              <button
+                type="button"
+                className="drawer-item"
+                onClick={() =>
+                  runFromDrawer(() => {
+                    setTrackerOnly(false);
+                    setCategory('nysc_ppa');
+                    setRegion('nigeria');
+                  })
+                }
+              >
+                <Building2 size={17} aria-hidden="true" />
+                <span>South West NYSC PPA</span>
+              </button>
+
+              <button
+                type="button"
+                className="drawer-item"
+                onClick={() => runFromDrawer(() => setTrackerOnly(true))}
+              >
+                <BookmarkCheck size={17} aria-hidden="true" />
+                <span>Saved Tracker ({counts.tracked})</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="drawer-section">
+            <p className="drawer-label">Tools &amp; Alerts</p>
+            <div className="drawer-list">
+              <button
+                type="button"
+                className="drawer-item"
+                onClick={() => runFromDrawer(() => setAlertsOpen(true))}
+              >
+                <Bell size={17} aria-hidden="true" />
+                <span>
+                  Email &amp; Telegram Alerts{activeAlertsCount > 0 ? ` (${activeAlertsCount})` : ''}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                className="drawer-item"
+                onClick={() => runFromDrawer(() => setAnalyzerOpen(true))}
+              >
+                <FileSearch size={17} aria-hidden="true" />
+                <span>Check &amp; Add a Link</span>
+              </button>
+
+              <button
+                type="button"
+                className="drawer-item"
+                onClick={() => runFromDrawer(() => setProfileOpen(true))}
+              >
+                <User size={17} aria-hidden="true" />
+                <span>My Academic Profile</span>
+              </button>
+
+              <button
+                type="button"
+                className="drawer-item"
+                disabled={syncing}
+                onClick={() => runFromDrawer(handleSync)}
+              >
+                <RefreshCw size={17} className={syncing ? 'spin' : ''} aria-hidden="true" />
+                <span>{syncing ? 'Checking Worldwide...' : 'Sync Worldwide Feeds'}</span>
+              </button>
+            </div>
+          </div>
+
+          <dl className="drawer-stats">
+            <div>
+              <dt>Showing</dt>
+              <dd>{counts.total}</dd>
+            </div>
+            <div>
+              <dt>Scholarships</dt>
+              <dd>{counts.scholarships}</dd>
+            </div>
+            <div>
+              <dt>SW NYSC PPA</dt>
+              <dd>{counts.nyscPpa}</dd>
+            </div>
+            <div>
+              <dt>Saved</dt>
+              <dd>{counts.tracked}</dd>
+            </div>
+          </dl>
+        </div>
+      </dialog>
+
+      <main id="main-content" tabIndex={-1} className="container main-content">
+        <div className="mobile-dept-bar">
+          <div className="mobile-dept-bar__info">
+            <span className="mobile-dept-bar__label">Department</span>
+            <strong>{department}</strong>
+          </div>
+          <button
+            type="button"
+            className="btn btn--ghost btn--sm"
+            onClick={() => setMobileMenuOpen(true)}
+          >
+            Menu &amp; Filters
+          </button>
+        </div>
+
         <section className="intro-strip">
           <div className="intro-head">
             <div>
