@@ -406,10 +406,20 @@ export function analyzeTextLocal(url = '', rawText = '', profile) {
 
   const requirements = [];
   if (min_cgpa) requirements.push(`Minimum grade: ${CGPA_LABELS[min_cgpa]}`);
+  else if (category === 'masters_scholarship') requirements.push("Bachelor's degree & official academic transcripts");
+  else if (category === 'graduate_trainee') requirements.push("Bachelor's degree / HND in an eligible discipline");
+  else if (category === 'internship') requirements.push('Enrolled student or recent graduate with relevant skills');
+
   if (requires_nysc) requirements.push('Completed NYSC discharge or exemption certificate');
-  if (category === 'nysc_ppa') requirements.push(`NYSC deployment to ${nigeria_state || 'South West Nigeria'}`);
-  if (requires_english_test) requirements.push('English proficiency proof (IELTS/TOEFL or waiver)');
-  if (!requirements.length) requirements.push(`Eligible departments: ${departments.slice(0, 3).join(', ')}`);
+  if (category === 'nysc_ppa') {
+    requirements.push(`NYSC deployment to ${nigeria_state || 'South West Nigeria'}`);
+    requirements.push('NYSC posting letter, PPA request letter & updated CV');
+  }
+  if (requires_english_test) requirements.push('English proficiency proof (IELTS/TOEFL or MOI letter)');
+  if (requires_gre) requirements.push('GRE score required (check portal for waivers)');
+  if (category === 'masters_scholarship') requirements.push('Statement of Purpose (SOP), CV & 2 reference letters');
+  else if (category !== 'nysc_ppa') requirements.push('Updated CV / portfolio & online application');
+  requirements.push(`Eligible departments: ${departments.slice(0, 3).join(', ')}`);
 
   const trust = assessTrustLocal(url, combined);
   const opp = {

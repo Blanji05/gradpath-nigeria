@@ -3,6 +3,7 @@ import {
   Briefcase,
   Building2,
   Calendar,
+  Check,
   ExternalLink,
   GraduationCap,
   Laptop,
@@ -45,6 +46,9 @@ export default function OpportunityCard({ opportunity, onInspect, onQuickSave })
   const matchTone = matchScore >= 80 ? 'high' : matchScore >= 60 ? 'mid' : 'low';
   const trustLevel = opportunity.trust?.level || 'standard';
   const isTracked = opportunity.tracker_status && opportunity.tracker_status !== 'none';
+  const requirements = opportunity.requirements || [];
+  const visibleRequirements = requirements.slice(0, 4);
+  const extraReqCount = Math.max(0, requirements.length - visibleRequirements.length);
 
   return (
     <li className="card-wrapper">
@@ -110,6 +114,29 @@ export default function OpportunityCard({ opportunity, onInspect, onQuickSave })
 
           <div className="opp-card__funding">{opportunity.funding_type}</div>
 
+          {visibleRequirements.length > 0 ? (
+            <div className="opp-reqs">
+              <p className="opp-reqs__heading">Requirements</p>
+              <ul className="opp-reqs__list" role="list">
+                {visibleRequirements.map((req) => (
+                  <li key={req} className="opp-reqs__item">
+                    <Check size={13} className="opp-reqs__icon" aria-hidden="true" />
+                    <span>{req}</span>
+                  </li>
+                ))}
+              </ul>
+              {extraReqCount > 0 ? (
+                <button
+                  type="button"
+                  className="opp-reqs__more"
+                  onClick={() => onInspect(opportunity)}
+                >
+                  +{extraReqCount} more requirement{extraReqCount > 1 ? 's' : ''}
+                </button>
+              ) : null}
+            </div>
+          ) : null}
+
           <ul className="subfield-list" role="list" aria-label="Eligible departments">
             {(opportunity.departments || ['All Departments']).slice(0, 3).map((dept) => (
               <li key={dept} className="subfield-tag">
@@ -151,9 +178,9 @@ export default function OpportunityCard({ opportunity, onInspect, onQuickSave })
               type="button"
               className="btn btn--primary btn--sm"
               onClick={() => onInspect(opportunity)}
-              aria-label={`View eligibility details for ${opportunity.title}`}
+              aria-label={`View full requirements and eligibility for ${opportunity.title}`}
             >
-              Details
+              Full Details
             </button>
             <a
               href={opportunity.apply_url}

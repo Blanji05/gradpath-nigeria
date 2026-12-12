@@ -143,8 +143,9 @@ SEED_OPPORTUNITIES: list[dict[str, Any]] = [
         "requires_english_test": False,
         "requires_gre": False,
         "requirements": [
-            "Oyo State NYSC deployment",
+            "Oyo State NYSC deployment (or redeployment approval to Oyo)",
             "Request letter from target faculty, lab, or policy unit",
+            "NYSC call-up / posting letter, B.Sc. statement of result & CV",
         ],
         "benefits": [
             "Access to university libraries, labs, and research publications",
@@ -183,8 +184,9 @@ SEED_OPPORTUNITIES: list[dict[str, Any]] = [
         "requires_english_test": False,
         "requires_gre": False,
         "requirements": [
-            "Ogun State NYSC deployment",
+            "Ogun State NYSC deployment (Ota or Ilishan-Remo)",
             "Strong academic record (First Class or 2:1 preferred for Graduate Assistant roles)",
+            "Degree certificate/statement of result, NYSC call-up letter & CV",
         ],
         "benefits": [
             "Free or subsidized campus accommodation in Ota or Ilishan-Remo",
@@ -222,8 +224,9 @@ SEED_OPPORTUNITIES: list[dict[str, Any]] = [
         "requires_english_test": False,
         "requires_gre": False,
         "requirements": [
-            "Posted to Ogun State NYSC",
+            "Posted to Ogun State NYSC (Agbara, Ota, or Sagamu axis)",
             "Degree in Engineering, Biochemistry, Microbiology, CS, or Business",
+            "NYSC posting letter, updated CV & willingness to work on-site",
         ],
         "benefits": [
             "Multinational factory experience and safety certifications",
@@ -261,8 +264,9 @@ SEED_OPPORTUNITIES: list[dict[str, Any]] = [
         "requires_english_test": False,
         "requires_gre": False,
         "requirements": [
-            "Osun State NYSC posting",
-            "Departmental acceptance / PPA request letter",
+            "Osun State NYSC posting (Ile-Ife / Osogbo)",
+            "Departmental acceptance or PPA request letter",
+            "NYSC call-up/posting letter, statement of result & CV",
         ],
         "benefits": [
             "Strong academic mentorship & lab infrastructure",
@@ -299,8 +303,9 @@ SEED_OPPORTUNITIES: list[dict[str, Any]] = [
         "requires_english_test": False,
         "requires_gre": False,
         "requirements": [
-            "Ondo State NYSC deployment",
-            "B.Sc./B.Tech in Computing, Engineering, Sciences, or Agric",
+            "Ondo State NYSC deployment (Akure)",
+            "B.Sc./B.Tech in Computing, Engineering, Sciences, or Agriculture",
+            "NYSC posting letter, CV & departmental PPA acceptance",
         ],
         "benefits": [
             "Peaceful city with low rent and active Akure developer ecosystem",
@@ -338,8 +343,9 @@ SEED_OPPORTUNITIES: list[dict[str, Any]] = [
         "requires_english_test": False,
         "requires_gre": False,
         "requirements": [
-            "Ekiti State NYSC deployment",
+            "Ekiti State NYSC deployment (Ado-Ekiti)",
             "Formal PPA request letter through university HR or state secretariat",
+            "B.Sc./HND statement of result, NYSC posting letter & CV",
         ],
         "benefits": [
             "Organized campus/hospital workplace with accommodation options",
@@ -448,7 +454,8 @@ SEED_OPPORTUNITIES: list[dict[str, Any]] = [
         "requires_gre": False,
         "requirements": [
             "Strong coding proficiency in Java, Kotlin, TypeScript, or Python",
-            "GitHub portfolio or deployed projects",
+            "Active GitHub portfolio or deployed software projects",
+            "B.Sc. in Computer Science, Engineering, or related STEM field (0–2 yrs)",
         ],
         "benefits": [
             "Work laptop and competitive engineering compensation",
@@ -526,7 +533,8 @@ SEED_OPPORTUNITIES: list[dict[str, Any]] = [
         "requires_gre": False,
         "requirements": [
             "Minimum 2:1 in Accounting, Economics, Law, CS, or Engineering",
-            "Completed NYSC and minimum 5 O'Level credits",
+            "Completed NYSC and minimum 5 O'Level credits (English & Math)",
+            "Maximum age 26 at application; pass online numerical & verbal tests",
         ],
         "benefits": [
             "Global Big-4 exposure & sponsored professional exams",
@@ -563,8 +571,9 @@ SEED_OPPORTUNITIES: list[dict[str, Any]] = [
         "requires_english_test": False,
         "requires_gre": False,
         "requirements": [
-            "B.Sc./B.Eng. with minimum 2:1",
-            "Completed NYSC and 0–2 years post-graduation experience",
+            "B.Sc./B.Eng. with minimum Second Class Upper (2:1)",
+            "Completed NYSC discharge or exemption certificate",
+            "0–2 years post-graduation experience & pass aptitude/technical screening",
         ],
         "benefits": ["Industry-leading compensation, housing, medical, and international technical training"],
         "cs_relevance_score": 90,
@@ -593,7 +602,8 @@ SEED_OPPORTUNITIES: list[dict[str, Any]] = [
         "requires_gre": False,
         "requirements": [
             "B.Sc. or M.Sc. in Computer Science, Mathematics, Physics, or Engineering",
-            "Strong Data Structures & Algorithms problem-solving skills",
+            "Strong Data Structures & Algorithms coding interview skills",
+            "Proficiency in C++, Python, Java, or TypeScript + updated CV",
         ],
         "benefits": ["UK Skilled Worker Visa sponsorship, relocation, and 12-week bootcamp"],
         "cs_relevance_score": 100,
@@ -622,7 +632,8 @@ SEED_OPPORTUNITIES: list[dict[str, Any]] = [
         "requires_gre": False,
         "requirements": [
             "Bachelor's or Master's in Computer Science or related field",
-            "Proficiency in Python, C++, Java, or Go",
+            "Proficiency in Python, C++, Java, or Go + strong DSA skills",
+            "Academic transcript and technical CV (internships/projects preferred)",
         ],
         "benefits": ["Competitive EMEA graduate package, equity, and visa sponsorship"],
         "cs_relevance_score": 100,
@@ -690,8 +701,9 @@ SEED_OPPORTUNITIES: list[dict[str, Any]] = [
         "requires_english_test": False,
         "requires_gre": False,
         "requirements": [
-            "B.Sc. in Computer Science, Engineering, or ICT-related discipline",
-            "Nigerian citizen with NYSC certificate",
+            "B.Sc. in Computer Science, Engineering, or ICT-related discipline (2:1+)",
+            "Nigerian citizen with NYSC discharge certificate & NIN",
+            "Admission letter (or pending admission) to an accredited Nigerian MSc program",
         ],
         "benefits": ["Full local tuition, research grant, and annual upkeep stipend"],
         "cs_relevance_score": 97,
@@ -916,7 +928,8 @@ SEED_OPPORTUNITIES: list[dict[str, Any]] = [
         "requires_gre": False,
         "requirements": [
             "B.Sc./B.Eng. in Computer Science, Electrical/Computer Engineering, or Math/Physics",
-            "Strong quantitative background; English proof required",
+            "Official transcripts, Statement of Purpose & 3 recommendation letters",
+            "English proficiency proof (IELTS/TOEFL or eligible university waiver)",
         ],
         "benefits": ["Up to 100% tuition + stipend via Mastercard Foundation Scholars Program"],
         "cs_relevance_score": 100,
@@ -953,7 +966,8 @@ SEED_OPPORTUNITIES: list[dict[str, Any]] = [
         "requires_gre": False,
         "requirements": [
             "Nigerian citizen applying via Stipendium Hungaricum + FSB Nigeria",
-            "B.Sc. in relevant faculty + English proficiency proof",
+            "B.Sc. degree & transcripts in relevant faculty + medical certificate",
+            "English proficiency proof (IELTS/TOEFL or English MOI letter) & Motivation Letter",
         ],
         "benefits": ["Tuition-free European MSc, free dorm/housing contribution, monthly stipend, health cover"],
         "cs_relevance_score": 94,
@@ -1020,8 +1034,9 @@ SEED_OPPORTUNITIES: list[dict[str, Any]] = [
         "requires_english_test": False,
         "requires_gre": False,
         "requirements": [
-            "Resident/national of Nigeria or eligible LMIC",
+            "Resident/national of Nigeria or eligible LMIC under age 35–40",
             "Degree in Medicine, Nursing, Pharmacy, Public Health, Biochemistry, or Statistics",
+            "Official transcripts, CV, motivation letter & 2 academic/work references",
         ],
         "benefits": ["Full MPH tuition, monthly living stipend, return airfare, and field research grant"],
         "cs_relevance_score": 55,
@@ -1057,8 +1072,9 @@ SEED_OPPORTUNITIES: list[dict[str, Any]] = [
         "requires_english_test": False,
         "requires_gre": False,
         "requirements": [
-            "Nigerian citizen under 35 years old",
-            "Strong research proposal and academic transcript (no IELTS mandatory at initial embassy stage)",
+            "Nigerian citizen under 35 years old with strong B.Sc. transcript (2:1+)",
+            "Detailed Field of Study & Research Plan + recommendation letter",
+            "Apply through Embassy of Japan in Nigeria (no IELTS mandatory at initial stage)",
         ],
         "benefits": ["100% tuition waiver, ¥144,000+ monthly stipend, and round-trip flights to Japan"],
         "cs_relevance_score": 90,
@@ -1132,8 +1148,9 @@ SEED_OPPORTUNITIES: list[dict[str, Any]] = [
         "requires_english_test": False,
         "requires_gre": False,
         "requirements": [
-            "Nigerian citizen with CGPA >= 80% (strong 2:1 or First Class)",
-            "Embassy Track or University Track application",
+            "Nigerian citizen under 40 with CGPA >= 80% (strong 2:1 or First Class)",
+            "Personal Statement, Study Plan, transcripts & 2 recommendation letters",
+            "Apply via Korean Embassy Track (Abuja) or University Track",
         ],
         "benefits": ["Full tuition, 1-year Korean language training, monthly living allowance, flights, and medical insurance"],
         "cs_relevance_score": 93,
@@ -1208,8 +1225,9 @@ SEED_OPPORTUNITIES: list[dict[str, Any]] = [
         "requires_english_test": False,
         "requires_gre": False,
         "requirements": [
-            "Non-Chinese citizen under 35 with B.Sc. degree",
-            "Apply via University Program (Type B) or Nigerian FSB Bilateral Track (Type A)",
+            "Non-Chinese citizen under 35 with B.Sc. degree & strong transcript",
+            "Study/Research Plan (800+ words), 2 professor references & physical exam form",
+            "Apply via Chinese University Program (Type B) or Nigerian FSB Track (Type A)",
         ],
         "benefits": ["100% tuition waiver, free university accommodation, RMB 3,000/month stipend, medical insurance"],
         "cs_relevance_score": 91,
@@ -1280,7 +1298,8 @@ SEED_OPPORTUNITIES: list[dict[str, Any]] = [
         "requires_gre": False,
         "requirements": [
             "Currently enrolled in B.Sc. Computer Science or Engineering in Nigeria",
-            "Eligible for 3–6 month SIWES / Industrial Training",
+            "Eligible for 3–6 month SIWES / Industrial Training with school IT letter",
+            "Working knowledge of JavaScript/TypeScript, Python, or Node.js + GitHub projects",
         ],
         "benefits": ["Monthly internship stipend, work laptop, and engineering mentorship"],
         "cs_relevance_score": 100,
@@ -1310,6 +1329,7 @@ SEED_OPPORTUNITIES: list[dict[str, Any]] = [
         "requirements": [
             "Enrolled in Bachelor's or Master's in Computer Science or Engineering",
             "Solid Data Structures, Algorithms, and OOP in C#, C++, Java, or Python",
+            "Updated technical CV + returning to university for at least one semester after",
         ],
         "benefits": ["Competitive paid stipend in Lagos + full-time return offer pipeline"],
         "cs_relevance_score": 100,
@@ -1344,8 +1364,9 @@ SEED_OPPORTUNITIES: list[dict[str, Any]] = [
         "requires_english_test": False,
         "requires_gre": False,
         "requirements": [
-            "300L or 400L student in an accredited Nigerian university",
-            "Official SIWES introduction letter from department",
+            "300L or 400L student in an accredited Nigerian university (minimum 2:1 CGPA)",
+            "Official SIWES introduction letter from your department",
+            "Valid student ID card, academic transcript & pass aptitude test",
         ],
         "benefits": ["Generous SIWES monthly allowance and hands-on multinational mentoring"],
         "cs_relevance_score": 85,
@@ -1373,8 +1394,9 @@ SEED_OPPORTUNITIES: list[dict[str, Any]] = [
         "requires_english_test": False,
         "requires_gre": False,
         "requirements": [
-            "18+ years old and open-source beginner or student",
-            "Submit a technical project proposal to a mentoring org",
+            "18+ years old (open to Nigerian students and open-source beginners)",
+            "Submit a technical project proposal to a chosen GSoC mentoring organization",
+            "Active GitHub pull requests/contributions during the application window",
         ],
         "benefits": ["Paid directly in USD (PPP-adjusted for Nigeria)", "Globally recognized engineering credential"],
         "cs_relevance_score": 100,
@@ -1413,8 +1435,9 @@ SEED_OPPORTUNITIES: list[dict[str, Any]] = [
         "requires_english_test": False,
         "requires_gre": False,
         "requirements": [
-            "Available 30 hours/week for 12 weeks (May or December cohort)",
-            "Complete initial application + contribution period on chosen project",
+            "Available 30 hours/week for 12 weeks (May or December remote cohort)",
+            "Pass initial eligibility essays (no full-time job/school conflicts during cohort)",
+            "Complete at least one public contribution to a participating open-source project",
         ],
         "benefits": ["$7,000 USD total stipend paid remotely", "Strong international mentorship"],
         "cs_relevance_score": 95,
@@ -1451,7 +1474,8 @@ SEED_OPPORTUNITIES: list[dict[str, Any]] = [
         "requires_gre": False,
         "requirements": [
             "Strong academic record in Economics, Law, Public Health, Agriculture, Finance, or Data",
-            "Fluency in English; CV and statement of interest",
+            "Fluency in English (second UN language is a plus)",
+            "Updated CV, Statement of Interest & proof of university enrollment/graduation",
         ],
         "benefits": ["Hourly stipend + travel allowance on World Bank internship tracks", "Global multilateral career network"],
         "cs_relevance_score": 72,

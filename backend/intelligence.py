@@ -658,16 +658,27 @@ def extract_with_python_nlp(raw_text: str, url: str = "", page_title: str = "") 
     requirements: list[str] = []
     if min_cgpa:
         requirements.append(f"Minimum degree grade: {CGPA_LABELS[min_cgpa]}")
+    elif category == "masters_scholarship":
+        requirements.append("Bachelor's degree & official academic transcripts in a relevant field")
+    elif category == "graduate_trainee":
+        requirements.append("Bachelor's degree / HND in an eligible discipline")
+    elif category == "internship":
+        requirements.append("Enrolled university student or recent graduate with relevant skills")
+
     if requires_nysc:
         requirements.append("NYSC discharge or exemption certificate required")
     if category == "nysc_ppa":
         requirements.append(f"NYSC deployment or redeployment to {sw_state or 'South West Nigeria'}")
+        requirements.append("PPA request letter, NYSC call-up/posting letter & updated CV")
     if requires_english:
-        requirements.append("English proficiency test (IELTS/TOEFL or waiver) required")
+        requirements.append("English proficiency proof (IELTS/TOEFL or English MOI letter)")
     if requires_gre:
-        requirements.append("GRE score required")
-    if not requirements:
-        requirements.append(f"Eligible departments: {', '.join(departments[:3])}")
+        requirements.append("GRE score required (check portal for waivers)")
+    if category == "masters_scholarship":
+        requirements.append("Statement of Purpose (SOP), academic CV & 2 reference letters")
+    elif category in ("graduate_trainee", "internship"):
+        requirements.append("Updated CV / portfolio and online assessment readiness")
+    requirements.append(f"Eligible departments: {', '.join(departments[:3])}")
 
     benefits = [funding_type, f"Departments: {', '.join(departments[:3])}"]
     trust = assess_trust(url, combined)
