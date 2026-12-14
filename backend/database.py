@@ -18,13 +18,28 @@ from models import (
 )
 from seed_data import SEED_OPPORTUNITIES
 
-DB_PATH = os.getenv("DATABASE_PATH", os.path.join(os.path.dirname(__file__), "opportunities.db"))
+_DEFAULT_DB_PATH = (
+    "/tmp/opportunities.db"
+    if os.getenv("VERCEL")
+    else os.path.join(os.path.dirname(__file__), "opportunities.db")
+)
+DB_PATH = os.getenv("DATABASE_PATH", _DEFAULT_DB_PATH)
+_DB_INITIALIZED_PATH: str | None = None
 
 
 def get_connection() -> sqlite3.Connection:
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     return conn
+
+
+def ensure_db_ready() -> None:
+    """Ensure SQLite tables and seed data exist (safe for serverless cold starts)."""
+    global _DB_INITIALIZED_PATH
+    if _DB_INITIALIZED_PATH == DB_PATH and os.path.exists(DB_PATH):
+        return
+    init_db()
+    _DB_INITIALIZED_PATH = DB_PATH
 
 
 def init_db() -> None:

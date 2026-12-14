@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -21,6 +21,7 @@ from alerts import (
     send_telegram_alert,
 )
 from database import (
+    ensure_db_ready,
     get_alert_settings,
     get_opportunity_by_id,
     get_student_profile,
@@ -75,10 +76,11 @@ async def _background_worldwide_sync_loop(interval_hours: float) -> None:
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    init_db()
+    ensure_db_ready()
     auto_sync_hours = float(os.getenv("AUTO_SYNC_HOURS", "6").strip() or "0")
     sync_task: asyncio.Task[None] | None = None
-    if auto_sync_hours > 0 and os.getenv("DISABLE_AUTO_SYNC", "").lower() != "true":
+    is_serverless = bool(os.getenv("VERCEL")) or os.getenv("DISABLE_AUTO_SYNC", "").lower() == "true"
+    if auto_sync_hours > 0 and not is_serverless:
         sync_task = asyncio.create_task(_background_worldwide_sync_loop(auto_sync_hours))
     try:
         yield
@@ -95,6 +97,13 @@ app = FastAPI(
     version="2.1.0",
     lifespan=lifespan,
 )
+
+
+@app.middleware("http")
+async def _ensure_db_middleware(request: Request, call_next):
+    if request.url.path.startswith("/api/"):
+        ensure_db_ready()
+    return await call_next(request)
 
 allowed_origins = [
     origin.strip()
