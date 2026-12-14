@@ -13,7 +13,7 @@ A multi-department opportunity platform built with **JavaScript (React + Vite)**
 ## Hosting Guide
 
 ### Option 1 — Deploy Full-Stack on Vercel (Fastest & Free — Recommended)
-This repository includes `vercel.json`, `requirements.txt`, and `api/index.py` at the root so **Vercel hosts both the React frontend and the Python FastAPI `/api/*` backend together** in one deployment.
+This repository uses **Vercel Services** in `vercel.json` so **Vercel hosts both `frontend/` (Vite React) and `backend/` (Python FastAPI `/api/*`) together** in one deployment.
 
 1. Push your project to GitHub:
    ```powershell
@@ -21,7 +21,7 @@ This repository includes `vercel.json`, `requirements.txt`, and `api/index.py` a
    git push -u origin main
    ```
 2. Sign in to [vercel.com](https://vercel.com) → **Add New...** → **Project**.
-3. Import your `gradpath-nigeria` GitHub repository (**leave Root Directory as `.` / repo root**).
+3. Import your `gradpath-nigeria` GitHub repository (**leave Root Directory as `./` and Application Preset as `Services`**).
 4. *(Optional)* Under **Environment Variables**, add:
    - `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=587`, `SMTP_USER`, `SMTP_PASSWORD` (for live Email alerts)
    - `TELEGRAM_BOT_TOKEN` (from `@BotFather` for live Telegram alerts)
